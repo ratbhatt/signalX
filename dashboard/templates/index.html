@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Mentions · xTrack{% endblock %}
+{% block content %}
+  <p class="meta">
+    {% if last_run %}
+      Last ingest:
+      <strong>{{ last_run.finished_at or last_run.started_at }}</strong>
+      · {{ last_run.tweets_fetched or 0 }} tweets
+      · {{ last_run.mentions_extracted or 0 }} mentions
+      · {{ last_run.api_calls_made or 0 }} API calls
+      {% if last_run.error %} · <span style="color:var(--danger)">error: {{ last_run.error }}</span>{% endif %}
+    {% else %}
+      No ingestion runs logged yet. Run <code>python3 main.py</code>.
+    {% endif %}
+  </p>
+
+  <section class="panel">
+    <h2>Top tickers (24h)</h2>
+    {% if top_tickers %}
+      <div class="ticker-row">
+        {% for row in top_tickers %}
+          <a class="ticker-chip" href="/?ticker={{ row.ticker }}">
+            ${{ row.ticker }}
+            <span class="count">{{ row.mention_count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">No mentions in the last 24 hours.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Filters</h2>
+    <form class="filters" method="get" action="/">
+      <label>
+        Ticker
+        <input type="text" name="ticker" value="{{ ticker_filter }}" placeholder="AAPL" />
+      </label>
+      <label>
+        Handle
+        <input type="text" name="handle" value="{{ handle_filter }}" placeholder="nickdrendel" />
+      </label>
+      <button type="submit">Apply</button>
+      {% if ticker_filter or handle_filter %}
+        <a class="btn secondary" href="/">Clear</a>
+      {% endif %}
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Recent mentions</h2>
+    {% if mentions %}
+      <table>
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Handle</th>
+            <th>Tweet</th>
+            <th>When</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in mentions %}
+            <tr>
+              <td class="ticker">
+                <a href="/?ticker={{ m.ticker }}">${{ m.ticker }}</a>
+              </td>
+              <td class="handle">
+                <a href="/?handle={{ m.handle }}">@{{ m.handle }}</a>
+              </td>
+              <td class="tweet">{{ m.tweet_text }}</td>
+              <td class="time">{{ m.tweet_created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">No mentions match these filters.</p>
+    {% endif %}
+  </section>
+{% endblock %}

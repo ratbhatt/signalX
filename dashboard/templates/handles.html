@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Handles · xTrack{% endblock %}
+{% block content %}
+  {% if message %}
+    <div class="flash ok">{{ message }}</div>
+  {% endif %}
+  {% if error %}
+    <div class="flash err">{{ error }}</div>
+  {% endif %}
+
+  <section class="panel">
+    <h2>Add handle</h2>
+    <form class="form-grid" method="post" action="/handles">
+      <label>
+        X handle
+        <input type="text" name="handle" placeholder="without @" required />
+      </label>
+      <label>
+        Display name (optional)
+        <input type="text" name="display_name" placeholder="optional" />
+      </label>
+      <button type="submit">Add handle</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Tracked handles ({{ handles|length }})</h2>
+    {% if handles %}
+      <table>
+        <thead>
+          <tr>
+            <th>Handle</th>
+            <th>Display</th>
+            <th>Status</th>
+            <th>Last run</th>
+            <th>Added</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in handles %}
+            <tr>
+              <td class="handle">
+                <a href="/?handle={{ h.handle }}">@{{ h.handle }}</a>
+              </td>
+              <td>{{ h.display_name or "—" }}</td>
+              <td>
+                {% if h.active %}
+                  <span class="badge on">active</span>
+                {% else %}
+                  <span class="badge off">inactive</span>
+                {% endif %}
+              </td>
+              <td class="time">{{ h.last_run_at or "never" }}</td>
+              <td class="time">{{ h.added_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">No handles configured yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}
