@@ -85,10 +85,21 @@ nav a:hover {
   text-decoration: none;
 }
 
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
 .meta {
   color: var(--muted);
   font-size: 0.85rem;
-  margin-bottom: 1.25rem;
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
 }
 
 .meta strong {

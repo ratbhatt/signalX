@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}xTrack{% endblock %}</title>
+  <title>{% block title %}signalX{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;650&display=swap" rel="stylesheet" />
@@ -12,7 +12,7 @@
 <body>
   <div class="shell">
     <header class="top">
-      <div class="brand">x<span>Track</span></div>
+      <div class="brand">signal<span>X</span></div>
       <nav>
         <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Mentions</a>
         <a href="/handles" class="{% if request.url.path.startswith('/handles') %}active{% endif %}">Handles</a>

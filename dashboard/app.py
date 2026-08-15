@@ -1,5 +1,5 @@
 """
-Local dashboard for xTrack stock mentions.
+Local dashboard for signalX stock mentions.
 
 Run from the project root:
     uvicorn dashboard.app:app --reload --port 8000
@@ -19,13 +19,24 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import db
+import main as ingest
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 STATIC_DIR = Path(__file__).parent / "static"
 
-app = FastAPI(title="xTrack")
+app = FastAPI(title="signalX")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+
+
+def _mentions_redirect(message: str | None = None, error: str | None = None) -> RedirectResponse:
+    params = []
+    if message:
+        params.append(f"message={quote(message)}")
+    if error:
+        params.append(f"error={quote(error)}")
+    qs = f"?{'&'.join(params)}" if params else ""
+    return RedirectResponse(url=f"/{qs}", status_code=303)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -33,6 +44,8 @@ def mentions_page(
     request: Request,
     ticker: str | None = Query(default=None),
     handle: str | None = Query(default=None),
+    message: str | None = Query(default=None),
+    error: str | None = Query(default=None),
 ):
     ticker_filter = ticker.strip().lstrip("$").upper() if ticker else None
     handle_filter = handle.strip().lstrip("@") if handle else None
@@ -53,8 +66,29 @@ def mentions_page(
             "handles": handles,
             "ticker_filter": ticker_filter or "",
             "handle_filter": handle_filter or "",
+            "message": message,
+            "error": error,
         },
     )
+
+
+@app.post("/refresh")
+def refresh_ingest():
+    """Force an immediate ingestion run, then reload the mentions page."""
+    try:
+        ingest.run()
+        with db.get_conn() as conn:
+            last_run = db.latest_ingestion_run(conn)
+        if last_run and last_run.get("error"):
+            return _mentions_redirect(error=f"Ingest finished with error: {last_run['error']}")
+        tweets = (last_run or {}).get("tweets_fetched") or 0
+        new = (last_run or {}).get("new_tweets_stored") or 0
+        mentions = (last_run or {}).get("mentions_extracted") or 0
+        return _mentions_redirect(
+            message=f"Ingest complete: {tweets} tweets fetched, {new} new, {mentions} mentions."
+        )
+    except Exception as exc:
+        return _mentions_redirect(error=f"Ingest failed: {exc}")
 
 
 @app.get("/handles", response_class=HTMLResponse)

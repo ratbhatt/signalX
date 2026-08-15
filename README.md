@@ -1,4 +1,4 @@
-# xTrack
+# signalX
 
 Hourly X (Twitter) ingestion for tracked handles, plus a local dashboard that
 shows extracted US stock mentions and lets you manage handles.
@@ -7,7 +7,7 @@ shows extracted US stock mentions and lets you manage handles.
 
 1. **Ingestion** (`main.py`) — fetches recent tweets, extracts `$TICKER` cashtags, stores rows in Postgres.
 2. **Dashboard** (`dashboard/`) — FastAPI UI at http://127.0.0.1:8000
-3. **Hourly schedule** — macOS `launchd` agent `com.xtrack.ingestion` (every 3600s)
+3. **Hourly schedule** — macOS `launchd` agent `com.signalx.ingestion` (every 3600s)
 
 ## Start / stop
 
@@ -82,21 +82,21 @@ Done. 14 tweets fetched, 14 new, 6 mentions, 1 API calls.
 
 ## Hourly schedule (macOS launchd)
 
-A LaunchAgent is installed at `~/Library/LaunchAgents/com.xtrack.ingestion.plist`
-(source copy: [`scripts/com.xtrack.ingestion.plist`](scripts/com.xtrack.ingestion.plist)).
+A LaunchAgent is installed at `~/Library/LaunchAgents/com.signalx.ingestion.plist`
+(source copy: [`scripts/com.signalx.ingestion.plist`](scripts/com.signalx.ingestion.plist)).
 Logs append to `run.log` in this directory.
 
 ```bash
 # Load / reload
-cp scripts/com.xtrack.ingestion.plist ~/Library/LaunchAgents/
-launchctl bootout gui/$(id -u)/com.xtrack.ingestion 2>/dev/null || true
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.xtrack.ingestion.plist
+cp scripts/com.signalx.ingestion.plist ~/Library/LaunchAgents/
+launchctl bootout gui/$(id -u)/com.signalx.ingestion 2>/dev/null || true
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.signalx.ingestion.plist
 
 # Check status
-launchctl print gui/$(id -u)/com.xtrack.ingestion | head -40
+launchctl print gui/$(id -u)/com.signalx.ingestion | head -40
 
 # Unload
-launchctl bootout gui/$(id -u)/com.xtrack.ingestion
+launchctl bootout gui/$(id -u)/com.signalx.ingestion
 ```
 
 ## Run the dashboard

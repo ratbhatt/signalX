@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Stop xTrack local services: dashboard, hourly ingest agent, Postgres.
+# Stop signalX local services: dashboard, hourly ingest agent, Postgres.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PORT="${XTRACK_PORT:-8000}"
+PORT="${SIGNALX_PORT:-8000}"
+UID_NUM="$(id -u)"
 
-echo "Stopping xTrack..."
+echo "Stopping signalX..."
 
-# Dashboard (uvicorn on PORT)
+# Dashboard (uvicorn on PORT) — may be running in Terminal.app
 if PIDS="$(lsof -tiTCP:"$PORT" -sTCP:LISTEN 2>/dev/null || true)" && [[ -n "$PIDS" ]]; then
   echo "  dashboard: stopping PID(s) $PIDS on :$PORT"
   # shellcheck disable=SC2086
@@ -21,13 +22,15 @@ else
   echo "  dashboard: not running on :$PORT"
 fi
 
-# Hourly ingestion LaunchAgent
-if launchctl print "gui/$(id -u)/com.xtrack.ingestion" &>/dev/null; then
-  echo "  ingestion: unloading com.xtrack.ingestion"
-  launchctl bootout "gui/$(id -u)/com.xtrack.ingestion" 2>/dev/null || true
-else
-  echo "  ingestion: LaunchAgent not loaded"
-fi
+# Unload agents if present
+for label in com.signalx.dashboard com.signalx.ingestion; do
+  if launchctl print "gui/${UID_NUM}/${label}" &>/dev/null; then
+    echo "  ${label}: unloading"
+    launchctl bootout "gui/${UID_NUM}/${label}" 2>/dev/null || true
+  else
+    echo "  ${label}: not loaded"
+  fi
+done
 
 # Postgres
 if brew services list 2>/dev/null | grep -q 'postgresql@16.*started'; then
@@ -37,5 +40,5 @@ else
   echo "  postgres: already stopped (or not managed by brew)"
 fi
 
-echo "Done. xTrack is shut down."
+echo "Done. signalX is shut down."
 echo "  Restart later with: $ROOT/scripts/start.sh"
