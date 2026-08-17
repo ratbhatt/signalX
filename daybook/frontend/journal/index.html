@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Daybook</title>
+<meta name="description" content="A minimalist private ledger for daily reflections, trades, and habits — saved locally in your browser." />
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --paper: #fafaf9;
+    --paper-raised: #ffffff;
+    --ink: #181a1f;
+    --muted: #6e7178;
+    --faint: #9a9da3;
+    --line: #e7e3da;
+    --accent: #2f3e63;
+    --accent-soft: #2f3e6314;
+    --gain: #1e7355;
+    --loss: #ae3b3b;
+    --focus: #2f3e63;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #15171c;
+      --paper-raised: #1b1e24;
+      --ink: #ecebe6;
+      --muted: #9a9da6;
+      --faint: #6b6e76;
+      --line: #2a2d35;
+      --accent: #8b9ad1;
+      --accent-soft: #8b9ad11f;
+      --gain: #56b78c;
+      --loss: #db7d7d;
+      --focus: #8b9ad1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #15171c;
+    --paper-raised: #1b1e24;
+    --ink: #ecebe6;
+    --muted: #9a9da6;
+    --faint: #6b6e76;
+    --line: #2a2d35;
+    --accent: #8b9ad1;
+    --accent-soft: #8b9ad11f;
+    --gain: #56b78c;
+    --loss: #db7d7d;
+    --focus: #8b9ad1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+
+  .frame {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 36px 0 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .wordmark {
+    font-size: 1.15rem;
+    letter-spacing: 0.01em;
+    font-weight: 500;
+  }
+  .today {
+    font-size: 0.78rem;
+    color: var(--faint);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 14px 0 0;
+  }
+  nav.tabs button {
+    appearance: none;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 6px 12px 12px;
+    cursor: pointer;
+    position: relative;
+    letter-spacing: 0.01em;
+  }
+  nav.tabs button:hover { color: var(--ink); }
+  nav.tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); }
+  nav.tabs button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 12px; right: 12px; bottom: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  section.panel { display: none; padding-top: 40px; }
+  section.panel.active { display: block; }
+
+  h2.section-title {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin: 0 0 4px;
+    text-wrap: balance;
+  }
+  p.section-sub {
+    margin: 0 0 32px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    max-width: 46ch;
+  }
+
+  /* ---- Journal ---- */
+  textarea.entry-input {
+    width: 100%;
+    min-height: 96px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    background: var(--paper-raised);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  textarea.entry-input::placeholder { color: var(--faint); }
+  textarea.entry-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+  .row-end { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+  button.primary {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: var(--paper);
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 9px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button.primary:hover { opacity: 0.9; }
+  button.primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button.primary:disabled { opacity: 0.4; cursor: default; }
+
+  .ghost-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line);
+  }
+  .ghost-btn:hover { color: var(--ink); }
+  .ghost-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .streak-block { margin: 36px 0 40px; }
+  .streak-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--faint);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .dotgrid {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 5px;
+  }
+  .dotgrid .dot {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .dotgrid .dot[data-filled="true"] { background: var(--accent); }
+  .dotgrid .dot[data-today="true"] { box-shadow: 0 0 0 1.5px var(--accent) inset; }
+
+  .entries { display: flex; flex-direction: column; gap: 22px; margin-top: 8px; }
+  .entry { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .entry:last-child { border-bottom: none; }
+  .entry-date {
+    font-size: 0.72rem;
+    color: var(--faint);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .entry-text { white-space: pre-wrap; line-height: 1.6; font-size: 0.95rem; }
+  .empty-note { color: var(--faint); font-size: 0.88rem; padding: 8px 0 0; }
+
+  /* ---- Trades ---- */
+  form.trade-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  form.trade-form .full { grid-column: 1 / -1; }
+  .field label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--paper-raised);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+  .stat-row {
+    display: flex;
+    gap: 36px;
+    margin: 40px 0 28px;
+    flex-wrap: wrap;
+  }
+  .stat .stat-num {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .stat .stat-num.gain { color: var(--gain); }
+  .stat .stat-num.loss { color: var(--loss); }
+  .stat .stat-label {
+    font-size: 0.7rem;
+    color: var(--faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+
+  .chart-wrap {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 18px 12px;
+    margin-bottom: 36px;
+    background: var(--paper-raised);
+  }
+  .chart-wrap .chart-title {
+    font-size: 0.72rem;
+    color: var(--faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  canvas#equity { width: 100%; height: 110px; display: block; }
+
+  table.trades {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  table.trades th {
+    text-align: left;
+    font-size: 0.68rem;
+    color: var(--faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    padding: 0 10px 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  table.trades td {
+    padding: 10px 10px 10px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.trades td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  table.trades td.pnl.gain { color: var(--gain); }
+  table.trades td.pnl.loss { color: var(--loss); }
+  table.trades td.note { color: var(--muted); }
+  table.trades tr:last-child td { border-bottom: none; }
+  .dir-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .del-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    color: var(--faint);
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .del-btn:hover { color: var(--loss); }
+
+  /* ---- Habits ---- */
+  .habit-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+  ul.checklist { list-style: none; margin: 0 0 40px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  ul.checklist li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  ul.checklist li:last-child { border-bottom: none; }
+  ul.checklist input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  ul.checklist label { font-size: 0.95rem; cursor: pointer; }
+  ul.checklist li[data-done="true"] label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+
+  .heatmap-title { font-size: 0.72rem; color: var(--faint); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 14px; }
+  .heatmap { display: flex; flex-direction: column; gap: 10px; }
+  .heatmap-row { display: flex; align-items: center; gap: 12px; }
+  .heatmap-row .hname { width: 150px; flex-shrink: 0; font-size: 0.82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .heatmap-row .hdots { display: flex; gap: 3px; flex: 1; }
+  .heatmap-row .hdots .dot { flex: 1; aspect-ratio: 1; max-width: 12px; border-radius: 2px; background: var(--line); }
+  .heatmap-row .hdots .dot[data-filled="true"] { background: var(--accent); }
+
+  footer.note {
+    margin-top: 56px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 0.76rem;
+    color: var(--faint);
+  }
+
+  /* ---- Landing ---- */
+  .landing-frame {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 44px 24px 100px;
+  }
+  .landing-nav { margin-bottom: 72px; }
+  .landing-nav .wordmark {
+    appearance: none;
+    background: none;
+    border: none;
+    font: inherit;
+    padding: 0;
+    cursor: default;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brandmark {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin-bottom: 96px;
+  }
+  .hero-text { max-width: 440px; flex: 1 1 380px; }
+  .hero-title {
+    font-size: clamp(2.1rem, 5vw, 3.3rem);
+    line-height: 1.1;
+    font-weight: 500;
+    margin: 0 0 22px;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.65;
+    margin: 0 0 30px;
+    max-width: 42ch;
+  }
+  .hero-graphic {
+    flex: 1 1 260px;
+    max-width: 320px;
+    display: flex;
+    justify-content: center;
+  }
+  #heroLine { width: 100%; height: 170px; display: block; }
+
+  .chapters { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .chapter {
+    display: flex;
+    gap: 26px;
+    padding: 30px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .chapter-num {
+    font-size: 1.7rem;
+    color: var(--accent);
+    width: 44px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .chapter-body h3 { margin: 0 0 7px; font-size: 1.18rem; font-weight: 500; }
+  .chapter-body p { margin: 0; color: var(--muted); font-size: 0.93rem; line-height: 1.6; max-width: 52ch; }
+
+  .landing-cta {
+    margin-top: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .landing-foot { color: var(--faint); font-size: 0.8rem; margin: 0; }
+
+  @media (max-width: 480px) {
+    form.trade-form { grid-template-columns: 1fr 1fr; }
+    .heatmap-row .hname { width: 90px; }
+    .hero { gap: 40px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    section.panel.active { animation: fade 0.25s ease; }
+  }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<svg style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+  <symbol id="ensoMark" viewBox="0 0 64 64">
+    <path d="M 51.05 21.0 A 22 22 0 1 1 35.82 10.33" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="landing" id="landing">
+  <div class="landing-frame">
+    <div class="landing-nav">
+      <span class="wordmark display brand"><svg class="brandmark"><use href="#ensoMark"></use></svg>Daybook</span>
+    </div>
+
+    <div class="hero">
+      <div class="hero-text">
+        <h1 class="display hero-title">Trade the market.<br />Journal the trader.</h1>
+        <p class="hero-sub">A private ledger for the numbers, the thoughts behind them, and the habits that quietly decide both. No account, no sync &mdash; nothing leaves this browser.</p>
+        <button class="primary" id="enterApp1">Enter Daybook</button>
+      </div>
+      <div class="hero-graphic">
+        <canvas id="heroLine" width="320" height="170" aria-hidden="true"></canvas>
+      </div>
+    </div>
+
+    <div class="chapters">
+      <div class="chapter">
+        <span class="chapter-num display">I</span>
+        <div class="chapter-body">
+          <h3 class="display">Journal</h3>
+          <p>One honest paragraph a day. A quiet streak grid keeps you coming back &mdash; not a guilt trip.</p>
+        </div>
+      </div>
+      <div class="chapter">
+        <span class="chapter-num display">II</span>
+        <div class="chapter-body">
+          <h3 class="display">Trades</h3>
+          <p>Symbol, direction, P&amp;L, one line of truth. The equity curve tells you what memory won't.</p>
+        </div>
+      </div>
+      <div class="chapter">
+        <span class="chapter-num display">III</span>
+        <div class="chapter-body">
+          <h3 class="display">Habits</h3>
+          <p>A short, fixed checklist, kept daily. Small and kept beats long and abandoned.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="landing-cta">
+      <button class="primary" id="enterApp2">Enter Daybook</button>
+      <p class="landing-foot">Everything is stored locally, in this browser only.</p>
+    </div>
+  </div>
+</div>
+
+<div class="frame" id="app" style="display:none;">
+  <div class="topbar">
+    <button class="wordmark display brand" id="goHome" style="appearance:none;background:none;border:none;cursor:pointer;color:inherit;padding:0;font:inherit;"><svg class="brandmark"><use href="#ensoMark"></use></svg>Daybook</button>
+    <div class="today" id="todayLabel"></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="journal" aria-selected="true">Journal</button>
+    <button role="tab" data-tab="trades" aria-selected="false">Trades</button>
+    <button role="tab" data-tab="habits" aria-selected="false">Habits</button>
+  </nav>
+
+  <section class="panel active" id="panel-journal">
+    <h2 class="section-title display">Journal</h2>
+    <p class="section-sub">A quiet place to note what today actually looked like.</p>
+
+    <textarea class="entry-input" id="journalInput" placeholder="What are you noticing today?"></textarea>
+    <div class="row-end">
+      <button class="primary" id="saveEntry">Save entry</button>
+    </div>
+
+    <div class="streak-block">
+      <div class="streak-label"><span>Last 28 days</span><span id="journalStreakCount"></span></div>
+      <div class="dotgrid" id="journalDots"></div>
+    </div>
+
+    <div class="entries" id="journalEntries"></div>
+  </section>
+
+  <section class="panel" id="panel-trades">
+    <h2 class="section-title display">Trades</h2>
+    <p class="section-sub">Log the trade, not the story you'll tell about it later.</p>
+
+    <form class="trade-form" id="tradeForm">
+      <div class="field">
+        <label for="symbol">Symbol</label>
+        <input id="symbol" type="text" placeholder="NQ, AAPL&hellip;" autocomplete="off" required />
+      </div>
+      <div class="field">
+        <label for="direction">Direction</label>
+        <select id="direction">
+          <option value="long">Long</option>
+          <option value="short">Short</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pnl">P&amp;L</label>
+        <input id="pnl" type="number" step="0.01" placeholder="0.00" required />
+      </div>
+      <div class="field full">
+        <label for="note">Note</label>
+        <input id="note" type="text" placeholder="One line &mdash; setup, or what you felt" autocomplete="off" />
+      </div>
+      <div class="full row-end">
+        <button class="primary" type="submit">Log trade</button>
+      </div>
+    </form>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-num" id="statTotal">&mdash;</div>
+        <div class="stat-label">Net P&amp;L</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="statWinRate">&mdash;</div>
+        <div class="stat-label">Win rate</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="statCount">&mdash;</div>
+        <div class="stat-label">Trades logged</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Cumulative P&amp;L</div>
+      <canvas id="equity" width="672" height="110"></canvas>
+    </div>
+
+    <table class="trades">
+      <thead>
+        <tr><th>Date</th><th>Symbol</th><th>Side</th><th>Note</th><th style="text-align:right">P&amp;L</th><th></th></tr>
+      </thead>
+      <tbody id="tradeRows"></tbody>
+    </table>
+    <p class="empty-note" id="tradeEmpty" style="display:none;">No trades logged yet.</p>
+  </section>
+
+  <section class="panel" id="panel-habits">
+    <h2 class="section-title display">Habits</h2>
+    <p class="section-sub">A short, fixed list. Small and kept beats long and abandoned.</p>
+
+    <div class="habit-header">
+      <span></span>
+      <button class="ghost-btn" id="editHabits">Edit list</button>
+    </div>
+
+    <ul class="checklist" id="habitList"></ul>
+
+    <div class="heatmap-title">Last 21 days</div>
+    <div class="heatmap" id="habitHeatmap"></div>
+  </section>
+
+  <footer class="note">Everything here is stored only in this browser, on this device &mdash; nothing is sent anywhere.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var todayStr = function () {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  var dateStrOffset = function (n) {
+    var d = new Date();
+    d.setDate(d.getDate() - n);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  var fmtDate = function (s) {
+    var d = new Date(s + "T00:00:00");
+    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  };
+
+  var STORE_KEY = "daybook.v1";
+  var defaultState = function () {
+    return {
+      journal: [],
+      trades: [],
+      habitConfig: ["Reviewed trades objectively", "Sized positions before entering", "Sat with a loss instead of reacting", "Ten quiet minutes"],
+      habitLog: {}
+    };
+  };
+  var state = null;
+  var load = function () {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var d = defaultState();
+      return {
+        journal: Array.isArray(parsed.journal) ? parsed.journal : d.journal,
+        trades: Array.isArray(parsed.trades) ? parsed.trades : d.trades,
+        habitConfig: Array.isArray(parsed.habitConfig) && parsed.habitConfig.length ? parsed.habitConfig : d.habitConfig,
+        habitLog: parsed.habitLog && typeof parsed.habitLog === "object" ? parsed.habitLog : d.habitLog
+      };
+    } catch (e) {
+      return defaultState();
+    }
+  };
+  var save = function () {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  };
+
+  state = load();
+
+  // ---- Landing / navigation ----
+  var landingEl = document.getElementById("landing");
+  var appEl = document.getElementById("app");
+  var goApp = function () {
+    landingEl.style.display = "none";
+    appEl.style.display = "block";
+    window.scrollTo(0, 0);
+  };
+  var goLanding = function () {
+    appEl.style.display = "none";
+    landingEl.style.display = "block";
+    window.scrollTo(0, 0);
+  };
+  document.getElementById("enterApp1").addEventListener("click", goApp);
+  document.getElementById("enterApp2").addEventListener("click", goApp);
+  document.getElementById("goHome").addEventListener("click", goLanding);
+
+  (function heroAnim() {
+    var canvas = document.getElementById("heroLine");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d");
+    var dpr = window.devicePixelRatio || 1;
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var resize = function () {
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    var t0 = performance.now();
+    var draw = function (now) {
+      var styles = getComputedStyle(document.documentElement);
+      var accent = styles.getPropertyValue("--accent").trim();
+      var lineColor = styles.getPropertyValue("--line").trim();
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      var t = reduced ? 0 : (now - t0) / 1000;
+      var n = 90;
+      ctx.beginPath();
+      for (var i = 0; i <= n; i++) {
+        var x = (i / n) * w;
+        var phase = (i / n) * Math.PI * 4 + t * 0.55;
+        var envelope = Math.sin((i / n) * Math.PI);
+        var y = h / 2 + Math.sin(phase) * (h * 0.2) * envelope;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.75;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      if (!reduced) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  })();
+
+  // ---- Tabs ----
+  var tabs = document.querySelectorAll("nav.tabs button");
+  var panels = { journal: document.getElementById("panel-journal"), trades: document.getElementById("panel-trades"), habits: document.getElementById("panel-habits") };
+  tabs.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tabs.forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+      Object.keys(panels).forEach(function (k) { panels[k].classList.remove("active"); });
+      btn.setAttribute("aria-selected", "true");
+      panels[btn.dataset.tab].classList.add("active");
+    });
+  });
+
+  document.getElementById("todayLabel").textContent = fmtDate(todayStr());
+
+  // ---- Journal ----
+  var journalInput = document.getElementById("journalInput");
+  var journalEntries = document.getElementById("journalEntries");
+  var journalDots = document.getElementById("journalDots");
+  var journalStreakCount = document.getElementById("journalStreakCount");
+
+  var renderJournal = function () {
+    var byDate = {};
+    state.journal.forEach(function (e) { byDate[e.date] = true; });
+
+    journalDots.innerHTML = "";
+    var filledCount = 0;
+    for (var i = 27; i >= 0; i--) {
+      var ds = dateStrOffset(i);
+      var filled = !!byDate[ds];
+      if (filled) filledCount++;
+      var dot = document.createElement("div");
+      dot.className = "dot";
+      dot.setAttribute("data-filled", filled ? "true" : "false");
+      if (ds === todayStr()) dot.setAttribute("data-today", "true");
+      dot.title = ds;
+      journalDots.appendChild(dot);
+    }
+    journalStreakCount.textContent = filledCount + " of 28 written";
+
+    journalEntries.innerHTML = "";
+    if (!state.journal.length) {
+      var p = document.createElement("p");
+      p.className = "empty-note";
+      p.textContent = "No entries yet. Start with one honest sentence.";
+      journalEntries.appendChild(p);
+      return;
+    }
+    state.journal.slice().reverse().forEach(function (e) {
+      var div = document.createElement("div");
+      div.className = "entry";
+      var dateEl = document.createElement("div");
+      dateEl.className = "entry-date";
+      dateEl.textContent = fmtDate(e.date);
+      var textEl = document.createElement("div");
+      textEl.className = "entry-text";
+      textEl.textContent = e.text;
+      div.appendChild(dateEl);
+      div.appendChild(textEl);
+      journalEntries.appendChild(div);
+    });
+  };
+
+  document.getElementById("saveEntry").addEventListener("click", function () {
+    var text = journalInput.value.trim();
+    if (!text) return;
+    state.journal.push({ date: todayStr(), text: text, ts: Date.now() });
+    journalInput.value = "";
+    save();
+    renderJournal();
+  });
+
+  // ---- Trades ----
+  var tradeForm = document.getElementById("tradeForm");
+  var tradeRows = document.getElementById("tradeRows");
+  var tradeEmpty = document.getElementById("tradeEmpty");
+  var statTotal = document.getElementById("statTotal");
+  var statWinRate = document.getElementById("statWinRate");
+  var statCount = document.getElementById("statCount");
+  var equityCanvas = document.getElementById("equity");
+
+  var fmtMoney = function (n) {
+    var sign = n < 0 ? "-" : "";
+    return sign + "$" + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  var drawEquity = function () {
+    var ctx = equityCanvas.getContext("2d");
+    var dpr = window.devicePixelRatio || 1;
+    var cssW = equityCanvas.clientWidth || 672;
+    var cssH = 110;
+    equityCanvas.width = cssW * dpr;
+    equityCanvas.height = cssH * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    var styles = getComputedStyle(document.documentElement);
+    var lineColor = styles.getPropertyValue("--line").trim();
+    var accent = styles.getPropertyValue("--accent").trim();
+    var gain = styles.getPropertyValue("--gain").trim();
+    var loss = styles.getPropertyValue("--loss").trim();
+
+    var padL = 6, padR = 6, padT = 10, padB = 10;
+    var w = cssW - padL - padR, h = cssH - padT - padB;
+
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 1;
+
+    if (!state.trades.length) {
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + h / 2);
+      ctx.lineTo(padL + w, padT + h / 2);
+      ctx.stroke();
+      ctx.fillStyle = styles.getPropertyValue("--faint").trim();
+      ctx.font = "12px -apple-system, sans-serif";
+      ctx.fillText("No trades yet", padL, padT + h / 2 - 8);
+      return;
+    }
+
+    var cum = 0;
+    var points = [0];
+    state.trades.forEach(function (t) { cum += t.pnl; points.push(cum); });
+    var min = Math.min.apply(null, points);
+    var max = Math.max.apply(null, points);
+    if (min === max) { min -= 1; max += 1; }
+    var range = max - min;
+
+    var x = function (i) { return padL + (points.length === 1 ? 0 : (i / (points.length - 1)) * w); };
+    var y = function (v) { return padT + h - ((v - min) / range) * h; };
+
+    if (min < 0 && max > 0) {
+      ctx.beginPath();
+      ctx.setLineDash([2, 3]);
+      ctx.moveTo(padL, y(0));
+      ctx.lineTo(padL + w, y(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.beginPath();
+    points.forEach(function (v, i) {
+      var px = x(i), py = y(v);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.75;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    var last = points[points.length - 1];
+    ctx.beginPath();
+    ctx.arc(x(points.length - 1), y(last), 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = last >= 0 ? gain : loss;
+    ctx.fill();
+  };
+
+  var renderTrades = function () {
+    tradeRows.innerHTML = "";
+    tradeEmpty.style.display = state.trades.length ? "none" : "block";
+
+    var cum = 0, wins = 0;
+    state.trades.forEach(function (t) {
+      cum += t.pnl;
+      if (t.pnl > 0) wins++;
+    });
+    statTotal.textContent = state.trades.length ? fmtMoney(cum) : "—";
+    statTotal.className = "stat-num" + (state.trades.length ? (cum >= 0 ? " gain" : " loss") : "");
+    statWinRate.textContent = state.trades.length ? Math.round((wins / state.trades.length) * 100) + "%" : "—";
+    statCount.textContent = state.trades.length || "—";
+
+    state.trades.slice().reverse().forEach(function (t) {
+      var tr = document.createElement("tr");
+
+      var tdDate = document.createElement("td");
+      tdDate.textContent = fmtDate(t.date);
+      tr.appendChild(tdDate);
+
+      var tdSym = document.createElement("td");
+      tdSym.textContent = t.symbol;
+      tr.appendChild(tdSym);
+
+      var tdDir = document.createElement("td");
+      var tag = document.createElement("span");
+      tag.className = "dir-tag";
+      tag.textContent = t.direction;
+      tdDir.appendChild(tag);
+      tr.appendChild(tdDir);
+
+      var tdNote = document.createElement("td");
+      tdNote.className = "note";
+      tdNote.textContent = t.note || "";
+      tr.appendChild(tdNote);
+
+      var tdPnl = document.createElement("td");
+      tdPnl.className = "num pnl " + (t.pnl >= 0 ? "gain" : "loss");
+      tdPnl.textContent = fmtMoney(t.pnl);
+      tr.appendChild(tdPnl);
+
+      var tdDel = document.createElement("td");
+      var delBtn = document.createElement("button");
+      delBtn.className = "del-btn";
+      delBtn.textContent = "✕";
+      delBtn.setAttribute("aria-label", "Delete trade");
+      delBtn.addEventListener("click", function () {
+        var idx = state.trades.indexOf(t);
+        if (idx > -1) state.trades.splice(idx, 1);
+        save();
+        renderTrades();
+      });
+      tdDel.appendChild(delBtn);
+      tr.appendChild(tdDel);
+
+      tradeRows.appendChild(tr);
+    });
+
+    drawEquity();
+  };
+
+  tradeForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var symbol = document.getElementById("symbol").value.trim().toUpperCase();
+    var direction = document.getElementById("direction").value;
+    var pnl = parseFloat(document.getElementById("pnl").value);
+    var note = document.getElementById("note").value.trim();
+    if (!symbol || isNaN(pnl)) return;
+    state.trades.push({ date: todayStr(), symbol: symbol, direction: direction, pnl: pnl, note: note, ts: Date.now() });
+    tradeForm.reset();
+    document.getElementById("direction").value = "long";
+    save();
+    renderTrades();
+  });
+
+  window.addEventListener("resize", drawEquity);
+
+  // ---- Habits ----
+  var habitList = document.getElementById("habitList");
+  var habitHeatmap = document.getElementById("habitHeatmap");
+
+  var todayLog = function () {
+    var t = todayStr();
+    if (!state.habitLog[t]) state.habitLog[t] = {};
+    return state.habitLog[t];
+  };
+
+  var renderHabits = function () {
+    habitList.innerHTML = "";
+    var log = todayLog();
+    state.habitConfig.forEach(function (habit, i) {
+      var li = document.createElement("li");
+      var done = !!log[habit];
+      li.setAttribute("data-done", done ? "true" : "false");
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = "habit-" + i;
+      cb.checked = done;
+      cb.addEventListener("change", function () {
+        var l = todayLog();
+        if (cb.checked) l[habit] = true; else delete l[habit];
+        save();
+        renderHabits();
+      });
+
+      var label = document.createElement("label");
+      label.setAttribute("for", "habit-" + i);
+      label.textContent = habit;
+
+      li.appendChild(cb);
+      li.appendChild(label);
+      habitList.appendChild(li);
+    });
+
+    habitHeatmap.innerHTML = "";
+    state.habitConfig.forEach(function (habit) {
+      var row = document.createElement("div");
+      row.className = "heatmap-row";
+
+      var name = document.createElement("div");
+      name.className = "hname";
+      name.textContent = habit;
+      name.title = habit;
+      row.appendChild(name);
+
+      var dots = document.createElement("div");
+      dots.className = "hdots";
+      for (var i = 20; i >= 0; i--) {
+        var ds = dateStrOffset(i);
+        var filled = !!(state.habitLog[ds] && state.habitLog[ds][habit]);
+        var dot = document.createElement("div");
+        dot.className = "dot";
+        dot.setAttribute("data-filled", filled ? "true" : "false");
+        dot.title = ds;
+        dots.appendChild(dot);
+      }
+      row.appendChild(dots);
+      habitHeatmap.appendChild(row);
+    });
+  };
+
+  document.getElementById("editHabits").addEventListener("click", function () {
+    var current = state.habitConfig.join("\n");
+    var next = window.prompt("One habit per line (keep it short):", current);
+    if (next === null) return;
+    var list = next.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!list.length) return;
+    state.habitConfig = list;
+    save();
+    renderHabits();
+  });
+
+  // ---- init ----
+  renderJournal();
+  renderTrades();
+  renderHabits();
+})();
+</script>
+</body>
+</html>

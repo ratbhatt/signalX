@@ -1,5 +1,6 @@
 import re
 import json
+from pathlib import Path
 
 import config
 
@@ -7,9 +8,11 @@ CASHTAG_RE = re.compile(r"\$([A-Za-z]{1,5})\b")
 
 # Load a known-ticker whitelist if you have one (e.g. all NYSE/NASDAQ symbols).
 # Without it, cashtag extraction still works but may pick up incidental $WORDS.
-# Put a newline-separated list of tickers in tickers.txt to enable filtering.
+# Put a newline-separated list of tickers in tickers.txt (next to this file)
+# to enable filtering.
+_TICKERS_PATH = Path(__file__).parent / "tickers.txt"
 try:
-    with open("tickers.txt") as f:
+    with open(_TICKERS_PATH) as f:
         KNOWN_TICKERS = {line.strip().upper() for line in f if line.strip()}
 except FileNotFoundError:
     KNOWN_TICKERS = None

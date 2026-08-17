@@ -1,15 +1,18 @@
 """
-Local dashboard for signalX stock mentions.
+Backend for the signalX stock-mentions dashboard, part of the Daybook suite.
+
+This directory is self-contained: db.py, main.py, extract.py, x_client.py,
+and config.py all live alongside app.py, so no path into the frontend
+directory is needed for imports. Templates and static assets live in the
+sibling frontend/dashboard directory instead (frontend/backend separation).
 
 Run from the project root:
-    uvicorn dashboard.app:app --reload --port 8000
+    uvicorn app:app --reload --port 8000 --app-dir daybook/backend
+
+Or from this directory:
+    cd daybook/backend && uvicorn app:app --reload --port 8000
 """
 from pathlib import Path
-import sys
-
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
 from urllib.parse import quote
 
@@ -21,11 +24,14 @@ from fastapi.templating import Jinja2Templates
 import db
 import main as ingest
 
-TEMPLATES_DIR = Path(__file__).parent / "templates"
-STATIC_DIR = Path(__file__).parent / "static"
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dashboard"
+TEMPLATES_DIR = FRONTEND_DIR / "templates"
+STATIC_DIR = FRONTEND_DIR / "static"
+SHARED_ASSETS_DIR = Path(__file__).resolve().parent.parent / "frontend" / "assets"
 
 app = FastAPI(title="signalX")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+app.mount("/assets", StaticFiles(directory=str(SHARED_ASSETS_DIR)), name="assets")
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 

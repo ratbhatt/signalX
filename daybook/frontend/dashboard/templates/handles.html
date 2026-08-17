@@ -8,23 +8,23 @@
     <div class="flash err">{{ error }}</div>
   {% endif %}
 
-  <section class="panel">
-    <h2>Add handle</h2>
+  <section class="block">
+    <h2 class="section-title">Add handle</h2>
     <form class="form-grid" method="post" action="/handles">
-      <label>
+      <label class="field-label">
         X handle
         <input type="text" name="handle" placeholder="without @" required />
       </label>
-      <label>
+      <label class="field-label">
         Display name (optional)
         <input type="text" name="display_name" placeholder="optional" />
       </label>
-      <button type="submit">Add handle</button>
+      <button type="submit" class="primary">Add handle</button>
     </form>
   </section>
 
-  <section class="panel">
-    <h2>Tracked handles ({{ handles|length }})</h2>
+  <section class="block">
+    <h2 class="section-title">Tracked handles &middot; {{ handles|length }}</h2>
     {% if handles %}
       <table>
         <thead>

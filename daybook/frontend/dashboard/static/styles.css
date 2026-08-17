@@ -1,0 +1,298 @@
+:root {
+  --paper: #fafaf9;
+  --paper-raised: #ffffff;
+  --ink: #181a1f;
+  --muted: #6e7178;
+  --faint: #9a9da3;
+  --line: #e7e3da;
+  --accent: #2f3e63;
+  --accent-soft: #2f3e6314;
+  --gain: #1e7355;
+  --loss: #ae3b3b;
+  --focus: #2f3e63;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15171c;
+    --paper-raised: #1b1e24;
+    --ink: #ecebe6;
+    --muted: #9a9da6;
+    --faint: #6b6e76;
+    --line: #2a2d35;
+    --accent: #8b9ad1;
+    --accent-soft: #8b9ad11f;
+    --gain: #56b78c;
+    --loss: #db7d7d;
+    --focus: #8b9ad1;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15171c;
+  --paper-raised: #1b1e24;
+  --ink: #ecebe6;
+  --muted: #9a9da6;
+  --faint: #6b6e76;
+  --line: #2a2d35;
+  --accent: #8b9ad1;
+  --accent-soft: #8b9ad11f;
+  --gain: #56b78c;
+  --loss: #db7d7d;
+  --focus: #8b9ad1;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.display {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.shell {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+/* ---- Topbar (matches the Daybook app shell) ---- */
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 36px 0 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  color: var(--ink);
+}
+.brandmark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.brand .suite {
+  color: var(--faint);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+nav.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 14px 0 0;
+}
+nav.tabs a {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 6px 12px 12px;
+  cursor: pointer;
+  position: relative;
+  letter-spacing: 0.01em;
+}
+nav.tabs a:hover { color: var(--ink); text-decoration: none; }
+nav.tabs a.active { color: var(--ink); }
+nav.tabs a.active::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* ---- Sections ---- */
+section.block { padding-top: 40px; }
+h2.section-title {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: 0 0 16px;
+}
+
+/* ---- Meta / status row ---- */
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+}
+.meta {
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin: 0;
+  flex: 1;
+  min-width: 220px;
+  line-height: 1.6;
+}
+.meta strong {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.meta .err-inline { color: var(--loss); }
+
+/* ---- Buttons ---- */
+button.primary, .btn.primary {
+  appearance: none;
+  border: none;
+  background: var(--accent);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button.primary:hover, .btn.primary:hover { opacity: 0.9; }
+button.primary:focus-visible, .btn.primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.ghost-btn, a.btn.secondary {
+  appearance: none;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 9px 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line);
+}
+.ghost-btn:hover, a.btn.secondary:hover { color: var(--ink); }
+
+/* ---- Ticker chips ---- */
+.ticker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ticker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.ticker-chip:hover { border-color: var(--accent); text-decoration: none; }
+.ticker-chip .count { color: var(--faint); font-size: 0.76rem; }
+
+/* ---- Filter / add-handle forms ---- */
+form.filters, form.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+form.form-grid { display: grid; grid-template-columns: 1fr 1fr auto; }
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+input[type="text"] {
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  min-width: 160px;
+}
+input[type="text"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+input[type="text"]::placeholder { color: var(--faint); }
+
+/* ---- Tables (mirrors Daybook's trade table) ---- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+th {
+  text-align: left;
+  font-size: 0.68rem;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  padding: 0 10px 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+
+td.ticker { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--accent); white-space: nowrap; }
+td.handle { color: var(--muted); white-space: nowrap; }
+td.tweet { color: var(--ink); max-width: 420px; }
+td.time { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 0.8rem; white-space: nowrap; }
+
+/* ---- Badges ---- */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.badge.on { color: var(--gain); border-color: color-mix(in srgb, var(--gain) 35%, transparent); }
+.badge.off { color: var(--loss); border-color: color-mix(in srgb, var(--loss) 35%, transparent); }
+
+/* ---- Flash messages ---- */
+.flash {
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin: 24px 0 0;
+  font-size: 0.88rem;
+  border: 1px solid var(--line);
+}
+.flash.ok { color: var(--gain); border-color: color-mix(in srgb, var(--gain) 35%, transparent); background: color-mix(in srgb, var(--gain) 8%, transparent); }
+.flash.err { color: var(--loss); border-color: color-mix(in srgb, var(--loss) 35%, transparent); background: color-mix(in srgb, var(--loss) 8%, transparent); }
+
+.empty { color: var(--faint); font-size: 0.88rem; padding: 4px 0 0; }
+
+@media (max-width: 640px) {
+  form.form-grid { grid-template-columns: 1fr; }
+  .topbar { flex-direction: column; align-items: flex-start; gap: 6px; }
+  td.tweet { max-width: 220px; }
+}
