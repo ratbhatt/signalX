@@ -41,7 +41,7 @@ else
   osascript <<EOF
 tell application "Terminal"
   activate
-  do script "cd $(printf %q "$ROOT") && /opt/homebrew/opt/python@3.14/bin/python3.14 -m uvicorn dashboard.app:app --host 127.0.0.1 --port $PORT"
+  do script "cd $(printf %q "$ROOT") && /opt/homebrew/opt/python@3.14/bin/python3.14 -m uvicorn app:app --app-dir daybook/backend --host 127.0.0.1 --port $PORT"
 end tell
 EOF
   for _ in $(seq 1 40); do
@@ -57,6 +57,6 @@ if lsof -tiTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "  Dashboard: http://127.0.0.1:$PORT"
 else
   echo "Done, but dashboard is not listening yet — check the Terminal window." >&2
-  echo "  Manual: cd $ROOT && python3 -m uvicorn dashboard.app:app --host 127.0.0.1 --port $PORT" >&2
+  echo "  Manual: cd $ROOT && python3 -m uvicorn app:app --app-dir daybook/backend --host 127.0.0.1 --port $PORT" >&2
 fi
 echo "  Stop with: $ROOT/scripts/stop.sh"

@@ -7,10 +7,10 @@
   <key>ProgramArguments</key>
   <array>
     <string>/opt/homebrew/bin/python3</string>
-    <string>/Users/ratbhatt/Documents/projects/xTrack/main.py</string>
+    <string>/Users/ratbhatt/Documents/projects/xTrack/daybook/backend/main.py</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/ratbhatt/Documents/projects/xTrack</string>
+  <string>/Users/ratbhatt/Documents/projects/xTrack/daybook/backend</string>
   <key>StartInterval</key>
   <integer>3600</integer>
   <key>RunAtLoad</key>

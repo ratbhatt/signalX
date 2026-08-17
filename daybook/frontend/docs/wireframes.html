@@ -1,0 +1,400 @@
+<title>Daybook Wireframes</title>
+<style>
+  :root {
+    --paper: #f6f5f3;
+    --panel: #ffffff;
+    --ink: #1c1c1c;
+    --muted: #77776f;
+    --faint: #a9a89e;
+    --wire: #2b2b28;
+    --bar: #dedcd4;
+    --bar-soft: #ebe9e2;
+    --accent: #2f3e63;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #17181a;
+      --panel: #1e1f22;
+      --ink: #e9e8e3;
+      --muted: #9c9b93;
+      --faint: #67665f;
+      --wire: #cac9c2;
+      --bar: #38393a;
+      --bar-soft: #2b2c2d;
+      --accent: #8b9ad1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #17181a;
+    --panel: #1e1f22;
+    --ink: #e9e8e3;
+    --muted: #9c9b93;
+    --faint: #67665f;
+    --wire: #cac9c2;
+    --bar: #38393a;
+    --bar-soft: #2b2c2d;
+    --accent: #8b9ad1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .display {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+
+  .page { max-width: 920px; margin: 0 auto; padding: 56px 24px 120px; }
+
+  header.doc-head { margin-bottom: 12px; }
+  header.doc-head h1 {
+    font-size: 2rem;
+    font-weight: 500;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+  header.doc-head p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 60ch;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin: 32px 0 64px;
+    padding: 16px 18px;
+    border: 1px solid var(--bar);
+    border-radius: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .legend .item { display: flex; align-items: center; gap: 8px; }
+  .legend .swatch { width: 20px; height: 12px; flex-shrink: 0; border-radius: 2px; }
+  .sw-bar { background: var(--bar); }
+  .sw-dash { border: 1.5px dashed var(--wire); background: none; }
+  .sw-accent { background: var(--accent); }
+  .sw-solid { border: 1.5px solid var(--wire); background: none; }
+
+  section.screen { margin-bottom: 88px; }
+  section.screen:last-child { margin-bottom: 0; }
+  .screen-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .screen-num {
+    font-size: 0.72rem;
+    color: var(--faint);
+    letter-spacing: 0.05em;
+  }
+  .screen-head h2 {
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .device {
+    border: 1px solid var(--bar);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 22px 26px;
+  }
+
+  .lbl {
+    display: block;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 6px;
+  }
+
+  .bar { height: 9px; border-radius: 2px; background: var(--bar); }
+  .bar.soft { background: var(--bar-soft); }
+
+  .wf-box {
+    border: 1.5px dashed var(--wire);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faint);
+    font-size: 0.68rem;
+    text-align: center;
+    padding: 8px;
+  }
+
+  .wf-btn {
+    display: inline-block;
+    background: var(--accent);
+    border-radius: 5px;
+    height: 26px;
+    width: 118px;
+  }
+  .wf-link {
+    display: inline-block;
+    height: 8px;
+    width: 64px;
+    border-radius: 2px;
+    border-bottom: 1.5px solid var(--accent);
+  }
+  .wf-tab {
+    font-size: 0.7rem;
+    color: var(--faint);
+    padding-bottom: 6px;
+    border-bottom: 2px solid transparent;
+  }
+  .wf-tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+  .wf-check {
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--wire);
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  hr.hair { border: none; border-top: 1px solid var(--bar); margin: 0; }
+
+  /* Landing */
+  .lnd-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+  .lnd-nav .ring { width: 18px; height: 18px; border: 2px solid var(--wire); border-radius: 50%; border-right-color: transparent; }
+  .lnd-hero { display: flex; gap: 28px; margin-bottom: 30px; }
+  .lnd-hero-text { flex: 1.3; display: flex; flex-direction: column; gap: 10px; }
+  .lnd-hero-text .bar { width: 88%; height: 20px; }
+  .lnd-hero-text .bar + .bar { width: 62%; }
+  .lnd-hero-text .sub { margin-top: 6px; display: flex; flex-direction: column; gap: 7px; }
+  .lnd-hero-text .sub .bar { height: 8px; width: 100%; }
+  .lnd-hero-text .sub .bar:nth-child(3) { width: 70%; }
+  .lnd-hero-graphic { flex: 1; min-height: 110px; }
+  .lnd-chapters { display: flex; flex-direction: column; }
+  .lnd-chapter { display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid var(--bar); }
+  .lnd-chapter:last-child { border-bottom: 1px solid var(--bar); }
+  .lnd-chapter .num { font-size: 0.9rem; color: var(--accent); width: 20px; flex-shrink: 0; }
+  .lnd-chapter .body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .lnd-chapter .body .bar:first-child { width: 30%; height: 10px; }
+  .lnd-chapter .body .bar.soft { width: 90%; height: 7px; }
+  .lnd-cta { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 26px; }
+  .lnd-cta .bar { width: 160px; height: 6px; }
+
+  /* App shell (Journal / Trades / Habits) */
+  .app-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .app-brand { display: flex; align-items: center; gap: 8px; }
+  .app-brand .ring { width: 14px; height: 14px; border: 1.5px solid var(--wire); border-radius: 50%; border-right-color: transparent; }
+  .app-brand .bar { width: 56px; height: 8px; }
+  .app-date { width: 70px; height: 7px; }
+  .app-tabs { display: flex; gap: 20px; margin-bottom: 22px; padding-bottom: 10px; border-bottom: 1px solid var(--bar); }
+  .app-title { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+  .app-title .bar:first-child { width: 26%; height: 16px; }
+  .app-title .bar:last-child { width: 46%; height: 7px; }
+
+  /* Journal specifics */
+  .jr-textarea { height: 62px; margin-bottom: 10px; }
+  .jr-savebtn-row { display: flex; justify-content: flex-end; margin-bottom: 26px; }
+  .jr-streak { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .jr-streak-label { display: flex; justify-content: space-between; }
+  .jr-streak-label .bar { height: 6px; }
+  .jr-streak-label .bar:first-child { width: 70px; }
+  .jr-streak-label .bar:last-child { width: 50px; }
+  .jr-dotgrid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; }
+  .jr-dotgrid div { aspect-ratio: 1; border-radius: 1px; background: var(--bar); }
+  .jr-dotgrid div:nth-child(3n) { background: var(--accent); opacity: 0.55; }
+  .jr-entries { display: flex; flex-direction: column; gap: 14px; }
+  .jr-entry { padding-bottom: 14px; border-bottom: 1px solid var(--bar); display: flex; flex-direction: column; gap: 6px; }
+  .jr-entry .bar:first-child { width: 90px; height: 6px; }
+  .jr-entry .bar.soft { width: 96%; height: 7px; }
+  .jr-entry .bar.soft:last-child { width: 60%; }
+
+  /* Trades specifics */
+  .tr-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .tr-form .field { display: flex; flex-direction: column; gap: 6px; }
+  .tr-form .field .lbl { margin-bottom: 0; }
+  .tr-form .field .box { height: 30px; border: 1px solid var(--bar); border-radius: 5px; }
+  .tr-form .full { grid-column: 1 / -1; }
+  .tr-submit-row { display: flex; justify-content: flex-end; margin: 10px 0 26px; }
+  .tr-stats { display: flex; gap: 32px; margin-bottom: 22px; }
+  .tr-stat { display: flex; flex-direction: column; gap: 6px; }
+  .tr-stat .bar:first-child { width: 64px; height: 14px; }
+  .tr-stat .bar:last-child { width: 44px; height: 6px; }
+  .tr-chart { height: 70px; margin-bottom: 22px; }
+  .tr-table { display: flex; flex-direction: column; }
+  .tr-thead { display: grid; grid-template-columns: 1fr 1fr 0.8fr 1.6fr 0.8fr 0.4fr; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--bar); }
+  .tr-thead .bar { height: 6px; width: 70%; }
+  .tr-row { display: grid; grid-template-columns: 1fr 1fr 0.8fr 1.6fr 0.8fr 0.4fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--bar); align-items: center; }
+  .tr-row .bar { height: 7px; width: 75%; }
+
+  /* Habits specifics */
+  .hb-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .hb-list { display: flex; flex-direction: column; margin-bottom: 28px; }
+  .hb-item { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--bar); }
+  .hb-item .bar { width: 55%; height: 8px; }
+  .hb-heat { display: flex; flex-direction: column; gap: 9px; }
+  .hb-heat-row { display: flex; align-items: center; gap: 10px; }
+  .hb-heat-row .bar { width: 90px; height: 7px; flex-shrink: 0; }
+  .hb-heat-dots { display: flex; gap: 3px; flex: 1; }
+  .hb-heat-dots div { flex: 1; aspect-ratio: 1; max-width: 10px; border-radius: 1px; background: var(--bar); }
+  .hb-heat-dots div:nth-child(4n) { background: var(--accent); opacity: 0.55; }
+
+  footer.doc-foot {
+    margin-top: 80px;
+    padding-top: 20px;
+    border-top: 1px solid var(--bar);
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+
+  @media (max-width: 640px) {
+    .lnd-hero { flex-direction: column; }
+    .tr-form { grid-template-columns: 1fr 1fr; }
+    .tr-thead, .tr-row { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+
+<div class="page">
+  <header class="doc-head">
+    <h1 class="display">Daybook Wireframes</h1>
+    <p>Structural layout of the four screens, independent of final visual styling. Kept alongside the README as the reference for rebuilding the app from scratch.</p>
+  </header>
+
+  <div class="legend mono">
+    <div class="item"><span class="swatch sw-bar"></span>text / content block</div>
+    <div class="item"><span class="swatch sw-dash"></span>dynamic or generated content (canvas, list)</div>
+    <div class="item"><span class="swatch sw-accent"></span>primary action</div>
+    <div class="item"><span class="swatch sw-solid"></span>input / control boundary</div>
+  </div>
+
+  <section class="screen">
+    <div class="screen-head"><span class="screen-num mono">01</span><h2>Landing</h2></div>
+    <div class="device">
+      <div class="lnd-nav"><span class="ring"></span><span class="bar" style="width:70px;height:10px;"></span></div>
+      <div class="lnd-hero">
+        <div class="lnd-hero-text">
+          <span class="lbl">hero text</span>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="sub">
+            <div class="bar soft"></div>
+            <div class="bar soft"></div>
+            <div class="bar soft"></div>
+          </div>
+          <span class="wf-btn" style="margin-top:8px;"></span>
+        </div>
+        <div class="lnd-hero-graphic wf-box">ambient canvas<br />(breathing equity line)</div>
+      </div>
+      <div class="lnd-chapters">
+        <div class="lnd-chapter"><span class="num mono">I</span><div class="body"><div class="bar"></div><div class="bar soft"></div></div></div>
+        <div class="lnd-chapter"><span class="num mono">II</span><div class="body"><div class="bar"></div><div class="bar soft"></div></div></div>
+        <div class="lnd-chapter"><span class="num mono">III</span><div class="body"><div class="bar"></div><div class="bar soft"></div></div></div>
+      </div>
+      <div class="lnd-cta">
+        <span class="wf-btn"></span>
+        <div class="bar soft"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="screen-head"><span class="screen-num mono">02</span><h2>Journal</h2></div>
+    <div class="device">
+      <div class="app-topbar">
+        <div class="app-brand"><span class="ring"></span><span class="bar"></span></div>
+        <span class="bar app-date"></span>
+      </div>
+      <div class="app-tabs">
+        <span class="wf-tab on">Journal</span><span class="wf-tab">Trades</span><span class="wf-tab">Habits</span>
+      </div>
+      <div class="app-title"><div class="bar"></div><div class="bar"></div></div>
+      <div class="wf-box jr-textarea">entry textarea</div>
+      <div class="jr-savebtn-row"><span class="wf-btn" style="width:88px;"></span></div>
+      <div class="jr-streak">
+        <div class="jr-streak-label"><span class="bar"></span><span class="bar"></span></div>
+        <div class="jr-dotgrid">
+          <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+        </div>
+      </div>
+      <span class="lbl">entries (reverse chronological)</span>
+      <div class="jr-entries">
+        <div class="jr-entry"><span class="bar"></span><span class="bar soft"></span><span class="bar soft"></span></div>
+        <div class="jr-entry"><span class="bar"></span><span class="bar soft"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="screen-head"><span class="screen-num mono">03</span><h2>Trades</h2></div>
+    <div class="device">
+      <div class="app-topbar">
+        <div class="app-brand"><span class="ring"></span><span class="bar"></span></div>
+        <span class="bar app-date"></span>
+      </div>
+      <div class="app-tabs">
+        <span class="wf-tab">Journal</span><span class="wf-tab on">Trades</span><span class="wf-tab">Habits</span>
+      </div>
+      <div class="app-title"><div class="bar"></div><div class="bar"></div></div>
+
+      <div class="tr-form">
+        <div class="field"><span class="lbl">symbol</span><div class="box"></div></div>
+        <div class="field"><span class="lbl">direction</span><div class="box"></div></div>
+        <div class="field"><span class="lbl">p&amp;l</span><div class="box"></div></div>
+        <div class="field full"><span class="lbl">note</span><div class="box"></div></div>
+      </div>
+      <div class="tr-submit-row"><span class="wf-btn" style="width:96px;"></span></div>
+
+      <div class="tr-stats">
+        <div class="tr-stat"><span class="bar"></span><span class="bar"></span></div>
+        <div class="tr-stat"><span class="bar"></span><span class="bar"></span></div>
+        <div class="tr-stat"><span class="bar"></span><span class="bar"></span></div>
+      </div>
+
+      <div class="wf-box tr-chart">cumulative p&amp;l (canvas)</div>
+
+      <div class="tr-table">
+        <div class="tr-thead"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span></span></div>
+        <div class="tr-row"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar" style="width:40%"></span></div>
+        <div class="tr-row"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar" style="width:40%"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="screen-head"><span class="screen-num mono">04</span><h2>Habits</h2></div>
+    <div class="device">
+      <div class="app-topbar">
+        <div class="app-brand"><span class="ring"></span><span class="bar"></span></div>
+        <span class="bar app-date"></span>
+      </div>
+      <div class="app-tabs">
+        <span class="wf-tab">Journal</span><span class="wf-tab">Trades</span><span class="wf-tab on">Habits</span>
+      </div>
+      <div class="app-title"><div class="bar"></div><div class="bar"></div></div>
+
+      <div class="hb-header-row"><span></span><span class="wf-link"></span></div>
+      <div class="hb-list">
+        <div class="hb-item"><span class="wf-check"></span><span class="bar"></span></div>
+        <div class="hb-item"><span class="wf-check"></span><span class="bar"></span></div>
+        <div class="hb-item"><span class="wf-check"></span><span class="bar"></span></div>
+        <div class="hb-item"><span class="wf-check"></span><span class="bar"></span></div>
+      </div>
+
+      <span class="lbl">21-day heatmap, one row per habit</span>
+      <div class="hb-heat">
+        <div class="hb-heat-row"><span class="bar"></span><div class="hb-heat-dots"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+        <div class="hb-heat-row"><span class="bar"></span><div class="hb-heat-dots"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+        <div class="hb-heat-row"><span class="bar"></span><div class="hb-heat-dots"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+        <div class="hb-heat-row"><span class="bar"></span><div class="hb-heat-dots"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="doc-foot">All four screens live in one file, one localStorage key. No routing, no backend. See the README for the full data model and rebuild notes.</footer>
+</div>

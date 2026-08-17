@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}signalX{% endblock %}</title>
+  <meta name="description" content="Tracked-handle stock mentions, extracted from X and reviewed in one place." />
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <svg style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <symbol id="ensoMark" viewBox="0 0 64 64">
+      <path d="M 51.05 21.0 A 22 22 0 1 1 35.82 10.33" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="shell">
+    <header class="topbar">
+      <span class="brand display"><svg class="brandmark"><use href="#ensoMark"></use></svg>signalX <span class="suite">· Daybook</span></span>
+    </header>
+    <nav class="tabs">
+      <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Mentions</a>
+      <a href="/handles" class="{% if request.url.path.startswith('/handles') %}active{% endif %}">Handles</a>
+    </nav>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
